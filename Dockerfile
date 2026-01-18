@@ -4,6 +4,7 @@
 # - AWS CLI v2 + aws-iam-authenticator for EKS auth
 # - envsubst (gettext-base) for templating Kubernetes YAML
 # - git-lfs for repos using Git Large File Storage
+# - terraform (temporary; later you can move to its own container)
 
 FROM jenkins/jenkins:lts
 
@@ -19,6 +20,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     tar \
     gettext-base \
   && rm -rf /var/lib/apt/lists/*
+
+##############################################
+# Terraform (HashiCorp APT repo)
+##############################################
+RUN set -eux; \
+  CODENAME="$(. /etc/os-release && echo "${VERSION_CODENAME}")"; \
+  curl -fsSL https://apt.releases.hashicorp.com/gpg \
+    | gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg; \
+  echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com ${CODENAME} main" \
+    > /etc/apt/sources.list.d/hashicorp.list; \
+  apt-get update; \
+  apt-get install -y --no-install-recommends terraform; \
+  rm -rf /var/lib/apt/lists/*
 
 ##############################################
 # Docker CLI (client only) + plugins
