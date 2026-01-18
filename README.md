@@ -34,6 +34,7 @@ docker --version
 kubectl version --client
 aws --version
 git lfs version
+terraform -v
 
 
 # build locally on the host with repo tag
